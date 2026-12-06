@@ -1,0 +1,19 @@
+{
+  "name": "Omni-Système Pro",
+  "short_name": "Omni Pro",
+  "description": "Base applicative 100 % locale et hors ligne de l'écosystème Omni-système.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "lang": "fr",
+  "background_color": "#0E0D12",
+  "theme_color": "#9D7CF4",
+  "icons": [
+    {
+      "src": "./assets/icons/icon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any"
+    }
+  ]
+}

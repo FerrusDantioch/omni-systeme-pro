@@ -1,0 +1,47 @@
+# Dépendances et dossiers de build
+node_modules/
+dist/
+build/
+.cache/
+.parcel-cache/
+.vite/
+
+# Fichiers système (macOS / Windows)
+.DS_Store
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+desktop.ini
+
+# Éditeurs et IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Journaux et fichiers temporaires
+*.log
+npm-debug.log*
+*.tmp
+*.temp
+*.bak
+*.orig
+
+# Rapports et artefacts de tests
+test-results/
+playwright-report/
+coverage/
+
+# Secrets et configuration locale
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+*.p12
+secrets/
+credentials*.json
+*secret*
