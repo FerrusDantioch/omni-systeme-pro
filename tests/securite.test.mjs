@@ -38,66 +38,87 @@ function existeStrict(cheminRelatif) {
   return false;
 }
 
-const html = lire('index.html');
+const fichiersHtml = [
+  'index.html',
+  'politique-confidentialite-omni-calculateur.html',
+];
+
+const pagesHtml = fichiersHtml.map((nom) => {
+  const contenu = lire(nom);
+  return {
+    nom,
+    contenu,
+    sansCommentaires: contenu.replace(/<!--[\s\S]*?-->/g, ''),
+  };
+});
+
+const html = pagesHtml[0].contenu;
+const politiqueHtml = pagesHtml[1].contenu;
 const css = lire('src/styles/main.css');
 const appJs = lire('src/scripts/app.js');
 const swJs = lire('sw.js');
 const manifestBrut = lire('manifest.webmanifest');
 const readme = lire('README.md');
 const license = lire('LICENSE');
-const htmlSansCommentaires = html.replace(/<!--[\s\S]*?-->/g, '');
 const cssSansCommentaires = css.replace(/\/\*[\s\S]*?\*\//g, '');
 
-test('CSP stricte et politique referrer dans index.html', () => {
-  const cspMatch = html.match(
-    /<meta\b[^>]*http-equiv=["']Content-Security-Policy["'][^>]*content=(?:"([^"]+)"|'([^']+)')[^>]*>/i
-  );
-  assert.ok(cspMatch, 'La balise meta Content-Security-Policy doit être présente');
+test('CSP stricte et politique referrer dans toutes les pages HTML', () => {
+  for (const { nom, contenu } of pagesHtml) {
+    const cspMatch = contenu.match(
+      /<meta\b[^>]*http-equiv=["']Content-Security-Policy["'][^>]*content=(?:"([^"]+)"|'([^']+)')[^>]*>/i
+    );
+    assert.ok(cspMatch, `La balise meta Content-Security-Policy doit être présente dans ${nom}`);
 
-  const csp = cspMatch[1] ?? cspMatch[2];
-  assert.match(csp, /\bdefault-src\s+'self'/);
-  assert.match(csp, /\bimg-src\s+'self'/);
-  assert.match(csp, /\bstyle-src\s+'self'/);
-  assert.match(csp, /\bscript-src\s+'self'/);
-  assert.match(csp, /\bmanifest-src\s+'self'/);
-  assert.match(csp, /\bobject-src\s+'none'/);
-  assert.match(csp, /\bbase-uri\s+'self'/);
-  assert.match(csp, /\bform-action\s+'self'/);
-  assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval|https?:|\*/);
+    const csp = cspMatch[1] ?? cspMatch[2];
+    assert.match(csp, /\bdefault-src\s+'self'/);
+    assert.match(csp, /\bimg-src\s+'self'/);
+    assert.match(csp, /\bstyle-src\s+'self'/);
+    assert.match(csp, /\bscript-src\s+'self'/);
+    assert.match(csp, /\bmanifest-src\s+'self'/);
+    assert.match(csp, /\bobject-src\s+'none'/);
+    assert.match(csp, /\bbase-uri\s+'self'/);
+    assert.match(csp, /\bform-action\s+'self'/);
+    assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval|https?:|\*/);
 
-  assert.match(
-    html,
-    /<meta\b[^>]*name=["']referrer["'][^>]*content=["']no-referrer["'][^>]*>/i,
-    'La balise meta referrer=no-referrer doit être présente'
-  );
-});
-
-test('Aucun code en ligne dans index.html', () => {
-  assert.doesNotMatch(htmlSansCommentaires, /<style\b/i, 'Aucune balise <style> autorisée');
-  assert.doesNotMatch(htmlSansCommentaires, /\sstyle\s*=/i, 'Aucun attribut style= autorisé');
-  assert.doesNotMatch(htmlSansCommentaires, /\son[a-z]+\s*=/i, 'Aucun gestionnaire inline on*= autorisé');
-
-  const scripts = [...htmlSansCommentaires.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
-  assert.ok(scripts.length > 0, 'Au moins un script externe local doit être chargé');
-  for (const [, attrs, contenu] of scripts) {
-    assert.match(attrs, /\bsrc\s*=/i, 'Chaque balise <script> doit charger un fichier local via src=');
-    assert.equal(contenu.trim(), '', 'Aucun code JavaScript inline autorisé dans <script>');
+    assert.match(
+      contenu,
+      /<meta\b[^>]*name=["']referrer["'][^>]*content=["']no-referrer["'][^>]*>/i,
+      `La balise meta referrer=no-referrer doit être présente dans ${nom}`
+    );
   }
 });
 
-test('Aucun chargement externe dans index.html et main.css', () => {
-  assert.doesNotMatch(html, /fonts\.googleapis\.com|fonts\.gstatic\.com/i);
+test('Aucun code en ligne dans les pages HTML', () => {
+  for (const { nom, sansCommentaires } of pagesHtml) {
+    assert.doesNotMatch(sansCommentaires, /<style\b/i, `Aucune balise <style> autorisée dans ${nom}`);
+    assert.doesNotMatch(sansCommentaires, /\sstyle\s*=/i, `Aucun attribut style= autorisé dans ${nom}`);
+    assert.doesNotMatch(sansCommentaires, /\son[a-z]+\s*=/i, `Aucun gestionnaire inline on*= autorisé dans ${nom}`);
+
+    const scripts = [...sansCommentaires.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+    assert.ok(scripts.length > 0, `Au moins un script externe local doit être chargé dans ${nom}`);
+    for (const [, attrs, contenu] of scripts) {
+      assert.match(attrs, /\bsrc\s*=/i, `Chaque balise <script> doit charger un fichier local via src= dans ${nom}`);
+      assert.equal(contenu.trim(), '', `Aucun code JavaScript inline autorisé dans <script> (${nom})`);
+    }
+  }
+});
+
+test('Aucun chargement externe dans les pages HTML et main.css', () => {
   assert.doesNotMatch(cssSansCommentaires, /@import\b/i);
   assert.doesNotMatch(cssSansCommentaires, /url\s*\(\s*["']?https?:/i);
 
-  const liens = [...htmlSansCommentaires.matchAll(/<a\b([^>]*)>/gi)];
-  for (const [, attrs] of liens) {
-    const hrefMatch = attrs.match(/\bhref\s*=\s*["']([^"']+)["']/i);
-    if (!hrefMatch) continue;
-    const href = hrefMatch[1];
-    if (/^https?:\/\//i.test(href)) {
-      assert.match(href, /^https:\/\//i, `Lien externe non HTTPS : ${href}`);
-      assert.match(attrs, /\brel\s*=\s*["'][^"']*\bnoopener\b[^"']*\bnoreferrer\b/i);
+  for (const { nom, contenu, sansCommentaires } of pagesHtml) {
+    assert.doesNotMatch(contenu, /fonts\.googleapis\.com|fonts\.gstatic\.com/i, `Police distante interdite dans ${nom}`);
+
+    const liens = [...sansCommentaires.matchAll(/<a\b([^>]*)>/gi)];
+    for (const [, attrs] of liens) {
+      const hrefMatch = attrs.match(/\bhref\s*=\s*["']([^"']+)["']/i);
+      if (!hrefMatch) continue;
+      const href = hrefMatch[1];
+      if (/^https?:\/\//i.test(href)) {
+        assert.match(href, /^https:\/\//i, `Lien externe non HTTPS dans ${nom} : ${href}`);
+        assert.match(attrs, /\brel\s*=\s*["'][^"']*\bnoopener\b[^"']*\bnoreferrer\b/i, `Attribut rel manquant sur ${href} dans ${nom}`);
+      }
     }
   }
 });
@@ -113,7 +134,7 @@ test('JavaScript sûr dans app.js et sw.js', () => {
   }
 });
 
-test('Manifeste JSON valide et ressources locales existantes (sensible à la casse)', () => {
+test('Manifeste JSON valide et ressources/liens locaux existants (sensible à la casse)', () => {
   const manifest = JSON.parse(manifestBrut);
   assert.equal(manifest.name, 'Omni-Système Pro');
   assert.equal(manifest.lang, 'fr');
@@ -123,12 +144,22 @@ test('Manifeste JSON valide et ressources locales existantes (sensible à la cas
     assert.ok(existeStrict(icone.src), `Icône manquante dans manifest.webmanifest : ${icone.src}`);
   }
 
-  const refsHtml = [
-    ...htmlSansCommentaires.matchAll(/<(?:link|script|img)\b[^>]*(?:href|src)\s*=\s*["']([^"']+)["']/gi),
-  ].map((m) => m[1]);
-  for (const ref of refsHtml) {
-    if (/^https?:\/\//i.test(ref)) continue;
-    assert.ok(existeStrict(ref), `Ressource référencée introuvable depuis index.html : ${ref}`);
+  for (const { nom, sansCommentaires } of pagesHtml) {
+    const refsHtml = [
+      ...sansCommentaires.matchAll(/<(?:link|script|img)\b[^>]*(?:href|src)\s*=\s*["']([^"']+)["']/gi),
+    ].map((m) => m[1]);
+    for (const ref of refsHtml) {
+      if (/^https?:\/\//i.test(ref)) continue;
+      assert.ok(existeStrict(ref), `Ressource référencée introuvable depuis ${nom} : ${ref}`);
+    }
+
+    const liensInternes = [...sansCommentaires.matchAll(/<a\b[^>]*\bhref\s*=\s*["']([^"']+)["']/gi)]
+      .map((m) => m[1])
+      .filter((href) => !/^(?:https?:|mailto:|#)/i.test(href));
+
+    for (const lien of liensInternes) {
+      assert.ok(existeStrict(lien), `Lien interne cassé depuis ${nom} : ${lien}`);
+    }
   }
 
   const cacheListMatch = swJs.match(/APP_SHELL_ASSETS\s*=\s*\[([\s\S]*?)\]/);
@@ -140,16 +171,19 @@ test('Manifeste JSON valide et ressources locales existantes (sensible à la cas
   }
 });
 
-test("Informations d'éditeur présentes dans index.html", () => {
-  assert.match(html, /Johan Pellet/);
-  assert.match(html, /Ferrus Dantioch/);
-  assert.match(html, /85055376900025/);
-  assert.match(html, /272703857/);
+test("Informations d'éditeur présentes dans toutes les pages HTML", () => {
+  for (const { nom, contenu } of pagesHtml) {
+    assert.match(contenu, /Johan Pellet/, `Johan Pellet absent dans ${nom}`);
+    assert.match(contenu, /Ferrus Dantioch/, `Ferrus Dantioch absent dans ${nom}`);
+    assert.match(contenu, /85055376900025/, `SIRET absent dans ${nom}`);
+    assert.match(contenu, /272703857/, `D-U-N-S absent dans ${nom}`);
+  }
 });
 
 test('Mentions de licence CC BY-NC-ND 4.0 et contact présentes', () => {
   for (const [nom, texte] of [
     ['index.html', html],
+    ['politique-confidentialite-omni-calculateur.html', politiqueHtml],
     ['README.md', readme],
     ['LICENSE', license],
   ]) {
@@ -157,7 +191,37 @@ test('Mentions de licence CC BY-NC-ND 4.0 et contact présentes', () => {
     assert.match(texte, /CC BY-NC-ND 4\.0/, `Mention CC BY-NC-ND 4.0 absente dans ${nom}`);
   }
 
-  assert.match(html, /Attribution - Pas d'Utilisation Commerciale - Pas de Modification 4\.0 International/);
-  assert.match(html, /omni-systeme\.choking513@passmail\.net/);
+  for (const { nom, contenu } of pagesHtml) {
+    assert.match(
+      contenu,
+      /Attribution - Pas d'Utilisation Commerciale - Pas de Modification 4\.0 International/,
+      `Traduction française CC BY-NC-ND 4.0 absente dans ${nom}`
+    );
+    assert.match(contenu, /omni-systeme\.choking513@passmail\.net/, `Contact absent dans ${nom}`);
+  }
   assert.match(readme, /omni-systeme\.choking513@passmail\.net/);
+});
+
+test('Politique de confidentialité Omni-Calculateur complète et liée', () => {
+  const attendus = [
+    /Politique de confidentialité — Omni-Calculateur \(Écosystème Omni-système\)/,
+    /Johan P\. \(Ferrus Dantioch\)/,
+    /1\. Éditeur et contact/,
+    /2\. Fonctionnement et données traitées/,
+    /3\. Sécurité et conservation/,
+    /4\. Contact et mises à jour/,
+    /Stockage local sur l'appareil/,
+    /Accès réseau \(le cas échéant\)/,
+    /Absence de vente ou de revente de données/,
+    /tu peux écrire à/,
+  ];
+
+  for (const motif of attendus) {
+    assert.match(politiqueHtml, motif, `Contenu attendu manquant dans la politique : ${motif}`);
+  }
+
+  assert.doesNotMatch(politiqueHtml, /\[cite:/, 'Aucune balise [cite:] ne doit subsister');
+  assert.match(html, /href="\.\/politique-confidentialite-omni-calculateur\.html"/);
+  assert.match(politiqueHtml, /href="\.\/index\.html"/);
+  assert.match(swJs, /'\.\/politique-confidentialite-omni-calculateur\.html'/);
 });

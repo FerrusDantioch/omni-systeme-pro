@@ -1,9 +1,10 @@
 'use strict';
 
-const CACHE_NAME = 'omni-systeme-pro-v2';
+const CACHE_NAME = 'omni-systeme-pro-v3';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
+  './politique-confidentialite-omni-calculateur.html',
   './manifest.webmanifest',
   './src/styles/main.css',
   './src/scripts/app.js',

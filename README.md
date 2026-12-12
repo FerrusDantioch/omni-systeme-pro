@@ -28,6 +28,7 @@ L'application est conçue pour tourner intégralement dans ton navigateur, **san
 | Fichier / Dossier | Rôle |
 |---|---|
 | `index.html` | Page principale, structure sémantique, CSP stricte et pied de page légal |
+| `politique-confidentialite-omni-calculateur.html` | Page publique HTTPS de politique de confidentialité dédiée à Omni-Calculateur |
 | `manifest.webmanifest` | Métadonnées PWA (nom, couleurs de thème, icône, mode d'affichage) |
 | `sw.js` | Service Worker pour la mise en cache locale et l'accès hors ligne |
 | `src/styles/main.css` | Charte graphique sombre Omni-système (`#0E0D12`, `#17151F`, `#9D7CF4`) |
@@ -73,6 +74,7 @@ Ouvre ensuite `http://localhost:8000` dans ton navigateur.
 - **Auteur :** **Ferrus Dantioch**, avec assistance IA pour le développement.
 - **Création originale :** Les idées, règles, univers, textes, logos et visuels de l'**Omni-système** restent la création et la propriété exclusive de **Ferrus Dantioch** (tous droits réservés).
 - **Portfolio Omni-système :** https://ferrusdantioch.github.io/omni-systeme/
+- **Politique de confidentialité — Omni-Calculateur (GitHub Pages HTTPS) :** https://ferrusdantioch.github.io/omni-systeme-pro/politique-confidentialite-omni-calculateur.html
 - **Contact :** `omni-systeme.choking513@passmail.net`
 
 **Code : © 2026 Ferrus Dantioch — Creative Commons BY-NC-ND 4.0**
