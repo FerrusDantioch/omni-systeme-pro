@@ -336,6 +336,38 @@ h3 {
   color: var(--text-main);
 }
 
+.apps-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.section-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.section-header p {
+  margin: 0;
+  color: var(--text-muted);
+  max-width: 66ch;
+}
+
+.app-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.app-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+}
+
 @media (max-width: 600px) {
   .page-shell {
     padding: 1.75rem 1rem 1.5rem;

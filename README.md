@@ -18,7 +18,7 @@ Ce dépôt pose l'architecture de départ d'une application **Omni-système** :
 L'application est conçue pour tourner intégralement dans ton navigateur, **sans backend externe**, **sans compte utilisateur** et **sans traceur** :
 
 - **Exécution locale :** le code HTML, CSS et JavaScript s'exécute côté client uniquement. Tes données éventuelles restent sur ton appareil.
-- **Mode hors ligne (*offline-first*) :** le fichier `sw.js` met en cache les ressources locales essentielles après la première ouverture en contexte sécurisé (`https://` ou `localhost`), et `manifest.webmanifest` permet d'installer l'application sur ordinateur ou mobile.
+- **Mode hors ligne (*offline-first*) :** le fichier `sw.js` met en cache les ressources locales essentielles après la première ouverture en contexte sécurisé (`https://` ou `localhost`) — avec une stratégie *network-first* (repli cache hors ligne) pour les pages HTML afin de diffuser immédiatement leurs mises à jour — et `manifest.webmanifest` permet d'installer l'application sur ordinateur ou mobile.
 - **Zéro chargement externe :** une règle CSP stricte (`default-src 'self'`) en tête de `index.html` interdit les scripts en ligne, les appels réseau tiers ou le chargement de polices/ressources distantes.
 
 ---
@@ -28,6 +28,7 @@ L'application est conçue pour tourner intégralement dans ton navigateur, **san
 | Fichier / Dossier | Rôle |
 |---|---|
 | `index.html` | Page principale, structure sémantique, CSP stricte et pied de page légal |
+| `confidentialite.html` | Page publique HTTPS unique et évolutive de politique de confidentialité pour les applications Omni-système (Play Store) |
 | `politique-confidentialite-omni-calculateur.html` | Page publique HTTPS de politique de confidentialité dédiée à Omni-Calculateur |
 | `manifest.webmanifest` | Métadonnées PWA (nom, couleurs de thème, icône, mode d'affichage) |
 | `sw.js` | Service Worker pour la mise en cache locale et l'accès hors ligne |
@@ -74,6 +75,7 @@ Ouvre ensuite `http://localhost:8000` dans ton navigateur.
 - **Auteur :** **Ferrus Dantioch**, avec assistance IA pour le développement.
 - **Création originale :** Les idées, règles, univers, textes, logos et visuels de l'**Omni-système** restent la création et la propriété exclusive de **Ferrus Dantioch** (tous droits réservés).
 - **Portfolio Omni-système :** https://ferrusdantioch.github.io/omni-systeme/
+- **Politique de confidentialité unifiée (GitHub Pages HTTPS) :** https://ferrusdantioch.github.io/omni-systeme-pro/confidentialite.html
 - **Politique de confidentialité — Omni-Calculateur (GitHub Pages HTTPS) :** https://ferrusdantioch.github.io/omni-systeme-pro/politique-confidentialite-omni-calculateur.html
 - **Contact :** `omni-systeme.choking513@passmail.net`
 

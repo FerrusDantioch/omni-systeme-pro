@@ -1,15 +1,26 @@
 'use strict';
 
-const CACHE_NAME = 'omni-systeme-pro-v3';
+const CACHE_NAME = 'omni-systeme-pro-v4';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
+  './confidentialite.html',
   './politique-confidentialite-omni-calculateur.html',
   './manifest.webmanifest',
   './src/styles/main.css',
   './src/scripts/app.js',
   './assets/icons/icon.svg'
 ];
+
+function isHtmlRequest(request, requestUrl) {
+  const acceptHeader = request.headers.get('accept') || '';
+  return (
+    request.mode === 'navigate' ||
+    requestUrl.pathname.endsWith('/') ||
+    requestUrl.pathname.endsWith('.html') ||
+    acceptHeader.includes('text/html')
+  );
+}
 
 self.addEventListener('install', function onInstall(event) {
   event.waitUntil(
@@ -53,6 +64,35 @@ self.addEventListener('fetch', function onFetch(event) {
 
   const requestUrl = new URL(request.url);
   if (requestUrl.origin !== self.location.origin) {
+    return;
+  }
+
+  if (isHtmlRequest(request, requestUrl)) {
+    event.respondWith(
+      fetch(request)
+        .then(function onNetworkHtml(networkResponse) {
+          if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+            const responseClone = networkResponse.clone();
+            caches.open(CACHE_NAME).then(function onCacheOpened(cache) {
+              cache.put(request, responseClone);
+            });
+          }
+          return networkResponse;
+        })
+        .catch(function onNetworkError() {
+          return caches.match(request).then(function onCacheMatch(cachedResponse) {
+            if (cachedResponse) {
+              return cachedResponse;
+            }
+            if (request.mode === 'navigate') {
+              return caches.match('./index.html').then(function onIndexFallback(indexResponse) {
+                return indexResponse || Response.error();
+              });
+            }
+            return Response.error();
+          });
+        })
+    );
     return;
   }
 

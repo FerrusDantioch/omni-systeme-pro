@@ -40,6 +40,7 @@ function existeStrict(cheminRelatif) {
 
 const fichiersHtml = [
   'index.html',
+  'confidentialite.html',
   'politique-confidentialite-omni-calculateur.html',
 ];
 
@@ -53,7 +54,8 @@ const pagesHtml = fichiersHtml.map((nom) => {
 });
 
 const html = pagesHtml[0].contenu;
-const politiqueHtml = pagesHtml[1].contenu;
+const confidentialiteHtml = pagesHtml[1].contenu;
+const politiqueHtml = pagesHtml[2].contenu;
 const css = lire('src/styles/main.css');
 const appJs = lire('src/scripts/app.js');
 const swJs = lire('sw.js');
@@ -183,6 +185,7 @@ test("Informations d'éditeur présentes dans toutes les pages HTML", () => {
 test('Mentions de licence CC BY-NC-ND 4.0 et contact présentes', () => {
   for (const [nom, texte] of [
     ['index.html', html],
+    ['confidentialite.html', confidentialiteHtml],
     ['politique-confidentialite-omni-calculateur.html', politiqueHtml],
     ['README.md', readme],
     ['LICENSE', license],
@@ -221,7 +224,38 @@ test('Politique de confidentialité Omni-Calculateur complète et liée', () => 
   }
 
   assert.doesNotMatch(politiqueHtml, /\[cite:/, 'Aucune balise [cite:] ne doit subsister');
-  assert.match(html, /href="\.\/politique-confidentialite-omni-calculateur\.html"/);
+  assert.match(html, /href="\.\/confidentialite\.html"/);
+  assert.match(confidentialiteHtml, /href="\.\/index\.html"/);
   assert.match(politiqueHtml, /href="\.\/index\.html"/);
   assert.match(swJs, /'\.\/politique-confidentialite-omni-calculateur\.html'/);
+});
+
+test('Page unique confidentialite.html, SW network-first HTML et fichier Google intacts', () => {
+  const attendus = [
+    /Politique de confidentialité — Applications Omni-système/,
+    /Fonctionnement prioritairement local/,
+    /sans création de compte obligatoire/,
+    /Absence de revente de données/,
+    /droits.*RGPD/i,
+    /omni-systeme\.choking513@passmail\.net/,
+    /3\. Détail par application/,
+    /id="detail-applications"/,
+    /Omni-Calculateur/,
+    /com\.omnisysteme\.calculateur/,
+    /calculs, l'historique, les préférences et les derniers taux de change enregistrés/,
+    /Accès réseau optionnel/,
+    /fonctionnement complet hors ligne/,
+  ];
+
+  for (const motif of attendus) {
+    assert.match(confidentialiteHtml, motif, `Contenu attendu manquant dans confidentialite.html : ${motif}`);
+  }
+
+  assert.match(swJs, /const CACHE_NAME = 'omni-systeme-pro-v4';/);
+  assert.match(swJs, /'\.\/confidentialite\.html'/);
+  assert.match(swJs, /request\.mode === 'navigate'/);
+  assert.match(swJs, /fetch\(request\)/);
+
+  assert.ok(existeStrict('google4c757a38d8d05757.html'), 'Le fichier Google Search Console doit rester présent');
+  assert.match(lire('google4c757a38d8d05757.html'), /google-site-verification: google4c757a38d8d05757\.html/);
 });
