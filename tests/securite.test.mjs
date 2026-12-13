@@ -245,13 +245,27 @@ test('Page unique confidentialite.html, SW network-first HTML et fichier Google 
     /calculs, l'historique, les préférences et les derniers taux de change enregistrés/,
     /Accès réseau optionnel/,
     /fonctionnement complet hors ligne/,
+    /id="app-omni-oracle"/,
+    /Omni-Oracle/,
+    /com\.omnisysteme\.oracle/,
+    /Stockage 100 % local sur l'appareil/,
+    /parties, scènes, niveaux de Pression, historiques de questions oui\/non et de tirages dans les tables, notes, préférences et sauvegardes JSON/,
+    /Aucun accès réseau/,
+    /fonctionne intégralement hors ligne, sans création de compte, sans serveur distant, sans suivi et sans collecte ni revente de données personnelles/,
+    /Suppression des données/,
+    /export JSON local, la suppression directe dans l'application ou la désinstallation/,
+    /id="app-omni-romancier"/,
+    /Omni-Romancier/,
+    /com\.omnisysteme\.romancier/,
+    /romans, univers, chapitres, scènes, notes, fiches de personnages et de lieux, préférences et sauvegardes JSON/,
+    /export local \(PDF ou JSON\)/,
   ];
 
   for (const motif of attendus) {
     assert.match(confidentialiteHtml, motif, `Contenu attendu manquant dans confidentialite.html : ${motif}`);
   }
 
-  assert.match(swJs, /const CACHE_NAME = 'omni-systeme-pro-v4';/);
+  assert.match(swJs, /const CACHE_NAME = 'omni-systeme-pro-v5';/);
   assert.match(swJs, /'\.\/confidentialite\.html'/);
   assert.match(swJs, /request\.mode === 'navigate'/);
   assert.match(swJs, /fetch\(request\)/);
