@@ -233,6 +233,7 @@ test('Politique de confidentialité Omni-Calculateur complète et liée', () => 
 test('Page unique confidentialite.html, SW network-first HTML et fichier Google intacts', () => {
   const attendus = [
     /Politique de confidentialité — Applications Omni-système/,
+    /dont Omni-Calculateur, Omni-Oracle, Omni-Romancier, Omni-Animalia et Omni-MediKit/,
     /Fonctionnement prioritairement local/,
     /sans création de compte obligatoire/,
     /Absence de revente de données/,
@@ -259,13 +260,24 @@ test('Page unique confidentialite.html, SW network-first HTML et fichier Google 
     /com\.omnisysteme\.romancier/,
     /romans, univers, chapitres, scènes, notes, fiches de personnages et de lieux, préférences et sauvegardes JSON/,
     /export local \(PDF ou JSON\)/,
+    /id="app-omni-animalia"/,
+    /Omni-Animalia/,
+    /com\.omnisysteme\.animalia/,
+    /carnets de santé de tes animaux, suivis de poids, vaccins, vermifuges, traitements, rendez-vous, frais vétérinaires, fiches de garde et sauvegardes JSON/,
+    /sauvegarde JSON ou fiche de garde PDF/,
+    /id="app-omni-medikit"/,
+    /Omni-MediKit/,
+    /com\.omnisysteme\.medikit/,
+    /suivi de médicaments multi-profils ou en mode duo, tes prises, ton historique, tes vaccins, tes rappels, les coordonnées de ton médecin et de ton contact d'urgence ainsi que tes sauvegardes JSON/,
+    /applications Téléphone ou Messages de ton appareil sur ton action manuelle/,
+    /n'est pas un dispositif médical/,
   ];
 
   for (const motif of attendus) {
     assert.match(confidentialiteHtml, motif, `Contenu attendu manquant dans confidentialite.html : ${motif}`);
   }
 
-  assert.match(swJs, /const CACHE_NAME = 'omni-systeme-pro-v5';/);
+  assert.match(swJs, /const CACHE_NAME = 'omni-systeme-pro-v6';/);
   assert.match(swJs, /'\.\/confidentialite\.html'/);
   assert.match(swJs, /request\.mode === 'navigate'/);
   assert.match(swJs, /fetch\(request\)/);
