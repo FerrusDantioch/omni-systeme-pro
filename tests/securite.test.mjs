@@ -233,7 +233,7 @@ test('Politique de confidentialité Omni-Calculateur complète et liée', () => 
 test('Page unique confidentialite.html, SW network-first HTML et fichier Google intacts', () => {
   const attendus = [
     /Politique de confidentialité — Applications Omni-système/,
-    /dont Omni-Calculateur, Omni-Oracle, Omni-Romancier, Omni-Animalia et Omni-MediKit/,
+    /dont Omni-Calculateur, Omni-Oracle, Omni-Romancier, Omni-Animalia, Omni-MediKit et Omni-Agenda/,
     /Fonctionnement prioritairement local/,
     /sans création de compte obligatoire/,
     /Absence de revente de données/,
@@ -271,13 +271,26 @@ test('Page unique confidentialite.html, SW network-first HTML et fichier Google 
     /suivi de médicaments multi-profils ou en mode duo, tes prises, ton historique, tes vaccins, tes rappels, les coordonnées de ton médecin et de ton contact d'urgence ainsi que tes sauvegardes JSON/,
     /applications Téléphone ou Messages de ton appareil sur ton action manuelle/,
     /n'est pas un dispositif médical/,
+    /id="app-omni-agenda"/,
+    /Omni-Agenda/,
+    /com\.omnisysteme\.agenda/,
+    /tes rendez-vous, tâches, préférences, ta protection locale par mot de passe et tes sauvegardes JSON/,
+    /fonctionne intégralement hors ligne, sans création de compte, sans serveur distant, sans publicité, sans suivi et sans collecte ni revente de données personnelles/,
   ];
 
   for (const motif of attendus) {
     assert.match(confidentialiteHtml, motif, `Contenu attendu manquant dans confidentialite.html : ${motif}`);
   }
 
-  assert.match(swJs, /const CACHE_NAME = 'omni-systeme-pro-v6';/);
+  const ficheAgenda = confidentialiteHtml.match(/<article\b[^>]*\bid=["']app-omni-agenda["'][^>]*>([\s\S]*?)<\/article>/i);
+  assert.ok(ficheAgenda, 'Fiche #app-omni-agenda manquante dans confidentialite.html');
+  assert.match(ficheAgenda[1], /com\.omnisysteme\.agenda/);
+  assert.match(ficheAgenda[1], /Stockage 100 % local sur l'appareil/);
+  assert.match(ficheAgenda[1], /Aucun accès réseau/);
+  assert.match(ficheAgenda[1], /sans publicité, sans suivi/);
+  assert.match(ficheAgenda[1], /export JSON local, la suppression directe dans l'application ou la désinstallation/);
+
+  assert.match(swJs, /const CACHE_NAME = 'omni-systeme-pro-v7';/);
   assert.match(swJs, /'\.\/confidentialite\.html'/);
   assert.match(swJs, /request\.mode === 'navigate'/);
   assert.match(swJs, /fetch\(request\)/);
