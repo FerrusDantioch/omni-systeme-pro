@@ -313,6 +313,7 @@ test('Page unique confidentialite.html, SW network-first HTML et fichier Google 
   assert.match(ficheNotes[1], /sauvegardes JSON/);
   assert.match(ficheNotes[1], /sans compte obligatoire/);
   assert.match(ficheNotes[1], /Aucun accès réseau/);
+  assert.match(ficheNotes[1], /aucune permission Internet/i);
   assert.match(ficheNotes[1], /sans suivi et sans collecte ni revente de données personnelles/);
   assert.match(ficheNotes[1], /export JSON local, la suppression directe dans l'application ou la désinstallation/);
 
@@ -329,7 +330,7 @@ test('Page unique confidentialite.html, SW network-first HTML et fichier Google 
   assert.match(ficheCalories[1], /aucune donnée personnelle n'est collectée, suivie ou revendue/);
   assert.match(ficheCalories[1], /exports\/imports JSON locaux/);
 
-  assert.match(swJs, /const CACHE_NAME = 'omni-systeme-pro-v8';/);
+  assert.match(swJs, /const CACHE_NAME = 'omni-systeme-pro-v9';/);
   assert.match(swJs, /'\.\/confidentialite\.html'/);
   assert.match(swJs, /request\.mode === 'navigate'/);
   assert.match(swJs, /fetch\(request\)/);
