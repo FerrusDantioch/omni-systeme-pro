@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'omni-systeme-pro-v7';
+const CACHE_NAME = 'omni-systeme-pro-v8';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',

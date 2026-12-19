@@ -233,7 +233,7 @@ test('Politique de confidentialité Omni-Calculateur complète et liée', () => 
 test('Page unique confidentialite.html, SW network-first HTML et fichier Google intacts', () => {
   const attendus = [
     /Politique de confidentialité — Applications Omni-système/,
-    /dont Omni-Calculateur, Omni-Oracle, Omni-Romancier, Omni-Animalia, Omni-MediKit et Omni-Agenda/,
+    /dont Omni-Calculateur, Omni-Oracle, Omni-Romancier, Omni-Animalia, Omni-MediKit, Omni-Agenda, Omni-Notes et Omni-Calories/,
     /Fonctionnement prioritairement local/,
     /sans création de compte obligatoire/,
     /Absence de revente de données/,
@@ -276,6 +276,19 @@ test('Page unique confidentialite.html, SW network-first HTML et fichier Google 
     /com\.omnisysteme\.agenda/,
     /tes rendez-vous, tâches, préférences, ta protection locale par mot de passe et tes sauvegardes JSON/,
     /fonctionne intégralement hors ligne, sans création de compte, sans serveur distant, sans publicité, sans suivi et sans collecte ni revente de données personnelles/,
+    /id="app-omni-notes"/,
+    /Omni-Notes/,
+    /com\.omnisysteme\.notes/,
+    /tes notes, ton organisation/,
+    /sauvegardes JSON/,
+    /sans compte obligatoire/,
+    /id="app-omni-calories"/,
+    /Omni-Calories/,
+    /com\.omnisysteme\.calories/,
+    /tes repas, macronutriments, objectifs, ton historique, ta vue 7 jours et tes sauvegardes JSON/,
+    /requête HTTPS ponctuelle/,
+    /recherche nutritionnelle par code-barres/,
+    /la saisie manuelle, l'historique et les exports\/imports JSON restent utilisables hors ligne/,
   ];
 
   for (const motif of attendus) {
@@ -290,7 +303,33 @@ test('Page unique confidentialite.html, SW network-first HTML et fichier Google 
   assert.match(ficheAgenda[1], /sans publicité, sans suivi/);
   assert.match(ficheAgenda[1], /export JSON local, la suppression directe dans l'application ou la désinstallation/);
 
-  assert.match(swJs, /const CACHE_NAME = 'omni-systeme-pro-v7';/);
+  const ficheNotes = confidentialiteHtml.match(/<article\b[^>]*\bid=["']app-omni-notes["'][^>]*>([\s\S]*?)<\/article>/i);
+  assert.ok(ficheNotes, 'Fiche #app-omni-notes manquante dans confidentialite.html');
+  assert.match(ficheNotes[1], /com\.omnisysteme\.notes/);
+  assert.match(ficheNotes[1], /Stockage 100 % local sur l'appareil/);
+  assert.match(ficheNotes[1], /notes/);
+  assert.match(ficheNotes[1], /organisation/);
+  assert.match(ficheNotes[1], /préférences/);
+  assert.match(ficheNotes[1], /sauvegardes JSON/);
+  assert.match(ficheNotes[1], /sans compte obligatoire/);
+  assert.match(ficheNotes[1], /Aucun accès réseau/);
+  assert.match(ficheNotes[1], /sans suivi et sans collecte ni revente de données personnelles/);
+  assert.match(ficheNotes[1], /export JSON local, la suppression directe dans l'application ou la désinstallation/);
+
+  const ficheCalories = confidentialiteHtml.match(/<article\b[^>]*\bid=["']app-omni-calories["'][^>]*>([\s\S]*?)<\/article>/i);
+  assert.ok(ficheCalories, 'Fiche #app-omni-calories manquante dans confidentialite.html');
+  assert.match(ficheCalories[1], /com\.omnisysteme\.calories/);
+  assert.match(ficheCalories[1], /Stockage local sur l'appareil/);
+  assert.match(ficheCalories[1], /repas, macronutriments, objectifs, ton historique, ta vue 7 jours et tes sauvegardes JSON/);
+  assert.match(ficheCalories[1], /sans compte obligatoire/);
+  assert.match(ficheCalories[1], /Accès réseau ponctuel et optionnel/);
+  assert.match(ficheCalories[1], /requête HTTPS ponctuelle/);
+  assert.match(ficheCalories[1], /recherche nutritionnelle par code-barres/);
+  assert.match(ficheCalories[1], /la saisie manuelle, l'historique et les exports\/imports JSON restent utilisables hors ligne/);
+  assert.match(ficheCalories[1], /aucune donnée personnelle n'est collectée, suivie ou revendue/);
+  assert.match(ficheCalories[1], /exports\/imports JSON locaux/);
+
+  assert.match(swJs, /const CACHE_NAME = 'omni-systeme-pro-v8';/);
   assert.match(swJs, /'\.\/confidentialite\.html'/);
   assert.match(swJs, /request\.mode === 'navigate'/);
   assert.match(swJs, /fetch\(request\)/);
