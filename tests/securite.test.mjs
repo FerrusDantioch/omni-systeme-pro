@@ -233,7 +233,7 @@ test('Politique de confidentialité Omni-Calculateur complète et liée', () => 
 test('Page unique confidentialite.html, SW network-first HTML et fichier Google intacts', () => {
   const attendus = [
     /Politique de confidentialité — Applications Omni-système/,
-    /dont Omni-Calculateur, Omni-Oracle, Omni-Romancier, Omni-Animalia, Omni-MediKit, Omni-Agenda, Omni-Notes et Omni-Calories/,
+    /dont Omni-Calculateur, Omni-Oracle, Omni-Romancier, Omni-Animalia, Omni-MediKit, Omni-Agenda, Omni-Notes, Omni-Calories et Omni-Texte/,
     /Fonctionnement prioritairement local/,
     /sans création de compte obligatoire/,
     /Absence de revente de données/,
@@ -289,6 +289,10 @@ test('Page unique confidentialite.html, SW network-first HTML et fichier Google 
     /requête HTTPS ponctuelle/,
     /recherche nutritionnelle par code-barres/,
     /la saisie manuelle, l'historique et les exports\/imports JSON restent utilisables hors ligne/,
+    /id="app-omni-texte"/,
+    /Omni-Texte/,
+    /com\.omnisysteme\.texte/,
+    /tes documents, brouillons, ta corbeille locale, ton dictionnaire personnel, tes préférences et tes sauvegardes JSON/,
   ];
 
   for (const motif of attendus) {
@@ -330,7 +334,20 @@ test('Page unique confidentialite.html, SW network-first HTML et fichier Google 
   assert.match(ficheCalories[1], /aucune donnée personnelle n'est collectée, suivie ou revendue/);
   assert.match(ficheCalories[1], /exports\/imports JSON locaux/);
 
-  assert.match(swJs, /const CACHE_NAME = 'omni-systeme-pro-v9';/);
+  const ficheTexte = confidentialiteHtml.match(/<article\b[^>]*\bid=["']app-omni-texte["'][^>]*>([\s\S]*?)<\/article>/i);
+  assert.ok(ficheTexte, 'Fiche #app-omni-texte manquante dans confidentialite.html');
+  assert.match(ficheTexte[1], /com\.omnisysteme\.texte/);
+  assert.match(ficheTexte[1], /Stockage 100 % local sur l'appareil/);
+  assert.match(ficheTexte[1], /documents, brouillons, ta corbeille locale, ton dictionnaire personnel, tes préférences et tes sauvegardes JSON/);
+  assert.match(ficheTexte[1], /sans compte obligatoire/);
+  assert.match(ficheTexte[1], /Aucun accès réseau/);
+  assert.match(ficheTexte[1], /sans aucune permission Internet/i);
+  assert.match(ficheTexte[1], /sans publicité, sans suivi/);
+  assert.match(ficheTexte[1], /sans collecte ni revente de données personnelles/);
+  assert.match(ficheTexte[1], /exports\/imports JSON locaux/);
+  assert.match(ficheTexte[1], /la suppression directe dans l'application ou à la désinstallation/);
+
+  assert.match(swJs, /const CACHE_NAME = 'omni-systeme-pro-v10';/);
   assert.match(swJs, /'\.\/confidentialite\.html'/);
   assert.match(swJs, /request\.mode === 'navigate'/);
   assert.match(swJs, /fetch\(request\)/);
