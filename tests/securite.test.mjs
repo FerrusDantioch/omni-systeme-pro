@@ -233,7 +233,7 @@ test('Politique de confidentialité Omni-Calculateur complète et liée', () => 
 test('Page unique confidentialite.html, SW network-first HTML et fichier Google intacts', () => {
   const attendus = [
     /Politique de confidentialité — Applications Omni-système/,
-    /dont Omni-Calculateur, Omni-Oracle, Omni-Romancier, Omni-Animalia, Omni-MediKit, Omni-Agenda, Omni-Notes, Omni-Calories et Omni-Texte/,
+    /dont Omni-Calculateur, Omni-Oracle, Omni-Romancier, Omni-Animalia, Omni-MediKit, Omni-Agenda, Omni-Notes, Omni-Calories, Omni-Texte, Omni-Vidéo, Omni-Photo et Omni-Prompteur/,
     /Fonctionnement prioritairement local/,
     /sans création de compte obligatoire/,
     /Absence de revente de données/,
@@ -293,6 +293,15 @@ test('Page unique confidentialite.html, SW network-first HTML et fichier Google 
     /Omni-Texte/,
     /com\.omnisysteme\.texte/,
     /tes documents, brouillons, ta corbeille locale, ton dictionnaire personnel, tes préférences et tes sauvegardes JSON/,
+    /id="app-omni-video"/,
+    /Omni-Vidéo/,
+    /com\.omnisysteme\.video/,
+    /id="app-omni-photo"/,
+    /Omni-Photo/,
+    /com\.omnisysteme\.photo/,
+    /id="app-omni-prompteur"/,
+    /Omni-Prompteur/,
+    /com\.omnisysteme\.prompteur/,
   ];
 
   for (const motif of attendus) {
@@ -347,7 +356,42 @@ test('Page unique confidentialite.html, SW network-first HTML et fichier Google 
   assert.match(ficheTexte[1], /exports\/imports JSON locaux/);
   assert.match(ficheTexte[1], /la suppression directe dans l'application ou à la désinstallation/);
 
-  assert.match(swJs, /const CACHE_NAME = 'omni-systeme-pro-v10';/);
+  const ficheVideo = confidentialiteHtml.match(/<article\b[^>]*\bid=["']app-omni-video["'][^>]*>([\s\S]*?)<\/article>/i);
+  assert.ok(ficheVideo, 'Fiche #app-omni-video manquante dans confidentialite.html');
+  assert.match(ficheVideo[1], /com\.omnisysteme\.video/);
+  assert.match(ficheVideo[1], /Stockage 100 % local sur l'appareil/);
+  assert.match(ficheVideo[1], /projets, timelines, médias\/exports, préférences et sauvegardes JSON/);
+  assert.match(ficheVideo[1], /sans compte/);
+  assert.match(ficheVideo[1], /sans serveur distant, sans publicité, sans suivi/);
+  assert.match(ficheVideo[1], /sans collecte ni revente de données personnelles/);
+  assert.match(ficheVideo[1], /exports\/imports JSON locaux/);
+  assert.match(ficheVideo[1], /la suppression directe dans l'application ou à la désinstallation/);
+
+  const fichePhoto = confidentialiteHtml.match(/<article\b[^>]*\bid=["']app-omni-photo["'][^>]*>([\s\S]*?)<\/article>/i);
+  assert.ok(fichePhoto, 'Fiche #app-omni-photo manquante dans confidentialite.html');
+  assert.match(fichePhoto[1], /com\.omnisysteme\.photo/);
+  assert.match(fichePhoto[1], /Stockage 100 % local sur l'appareil/);
+  assert.match(fichePhoto[1], /retouches, préréglages, préférences et sauvegardes JSON/);
+  assert.match(fichePhoto[1], /sans compte/);
+  assert.match(fichePhoto[1], /sans serveur distant, sans publicité, sans suivi/);
+  assert.match(fichePhoto[1], /sans collecte ni revente de données personnelles/);
+  assert.match(fichePhoto[1], /exports\/imports JSON locaux/);
+  assert.match(fichePhoto[1], /la suppression directe dans l'application ou à la désinstallation/);
+
+  const fichePrompteur = confidentialiteHtml.match(/<article\b[^>]*\bid=["']app-omni-prompteur["'][^>]*>([\s\S]*?)<\/article>/i);
+  assert.ok(fichePrompteur, 'Fiche #app-omni-prompteur manquante dans confidentialite.html');
+  assert.match(fichePrompteur[1], /com\.omnisysteme\.prompteur/);
+  assert.match(fichePrompteur[1], /Stockage 100 % local sur l'appareil/);
+  assert.match(fichePrompteur[1], /scripts, réglages de défilement, préférences et sauvegardes JSON/);
+  assert.match(fichePrompteur[1], /sans compte/);
+  assert.match(fichePrompteur[1], /caméra et au microphone est optionnel/);
+  assert.match(fichePrompteur[1], /déclenché uniquement sur ton action manuelle/);
+  assert.match(fichePrompteur[1], /sans serveur distant, sans publicité, sans suivi/);
+  assert.match(fichePrompteur[1], /sans collecte ni revente de données personnelles/);
+  assert.match(fichePrompteur[1], /exports\/imports JSON locaux/);
+  assert.match(fichePrompteur[1], /la suppression directe dans l'application ou à la désinstallation/);
+
+  assert.match(swJs, /const CACHE_NAME = 'omni-systeme-pro-v11';/);
   assert.match(swJs, /'\.\/confidentialite\.html'/);
   assert.match(swJs, /request\.mode === 'navigate'/);
   assert.match(swJs, /fetch\(request\)/);
