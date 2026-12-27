@@ -233,7 +233,7 @@ test('Politique de confidentialité Omni-Calculateur complète et liée', () => 
 test('Page unique confidentialite.html, SW network-first HTML et fichier Google intacts', () => {
   const attendus = [
     /Politique de confidentialité — Applications Omni-système/,
-    /dont Omni-Calculateur, Omni-Oracle, Omni-Romancier, Omni-Animalia, Omni-MediKit, Omni-Agenda, Omni-Notes, Omni-Calories, Omni-Texte, Omni-Vidéo, Omni-Photo et Omni-Prompteur/,
+    /dont Omni-Calculateur, Omni-Oracle, Omni-Romancier, Omni-Animalia, Omni-MediKit, Omni-Agenda, Omni-Notes, Omni-Calories, Omni-Texte, Omni-Vidéo, Omni-Photo, Omni-Prompteur, Omni-Transcripteur et Omni-Time/,
     /Fonctionnement prioritairement local/,
     /sans création de compte obligatoire/,
     /Absence de revente de données/,
@@ -302,6 +302,12 @@ test('Page unique confidentialite.html, SW network-first HTML et fichier Google 
     /id="app-omni-prompteur"/,
     /Omni-Prompteur/,
     /com\.omnisysteme\.prompteur/,
+    /id="app-omni-transcripteur"/,
+    /Omni-Transcripteur/,
+    /com\.omnisysteme\.transcripteur/,
+    /id="app-omni-time"/,
+    /Omni-Time/,
+    /com\.omnisysteme\.time/,
   ];
 
   for (const motif of attendus) {
@@ -404,7 +410,45 @@ test('Page unique confidentialite.html, SW network-first HTML et fichier Google 
   assert.match(fichePrompteur[1], /exports\/imports JSON locaux/);
   assert.match(fichePrompteur[1], /la suppression directe dans l'application ou à la désinstallation/);
 
-  assert.match(swJs, /const CACHE_NAME = 'omni-systeme-pro-v12';/);
+  const ficheTranscripteur = confidentialiteHtml.match(/<article\b[^>]*\bid=["']app-omni-transcripteur["'][^>]*>([\s\S]*?)<\/article>/i);
+  assert.ok(ficheTranscripteur, 'Fiche #app-omni-transcripteur manquante dans confidentialite.html');
+  assert.match(ficheTranscripteur[1], /com\.omnisysteme\.transcripteur/);
+  assert.match(ficheTranscripteur[1], /Stockage 100 % local sur l'appareil/);
+  assert.match(ficheTranscripteur[1], /enregistrements et imports audio/);
+  assert.match(ficheTranscripteur[1], /transcriptions/);
+  assert.match(ficheTranscripteur[1], /historique/);
+  assert.match(ficheTranscripteur[1], /réglages/);
+  assert.match(ficheTranscripteur[1], /sauvegardes JSON/);
+  assert.match(ficheTranscripteur[1], /sans compte/);
+  assert.match(ficheTranscripteur[1], /microphone/);
+  assert.match(ficheTranscripteur[1], /fichiers/);
+  assert.match(ficheTranscripteur[1], /action explicite/);
+  assert.match(ficheTranscripteur[1], /aucun serveur distant/i);
+  assert.match(ficheTranscripteur[1], /sans publicité, sans suivi/);
+  assert.match(ficheTranscripteur[1], /sans collecte ni revente de données personnelles/);
+  assert.match(ficheTranscripteur[1], /exports\/imports JSON locaux/);
+  assert.match(ficheTranscripteur[1], /la suppression directe dans l'application ou à la désinstallation/);
+
+  const ficheTime = confidentialiteHtml.match(/<article\b[^>]*\bid=["']app-omni-time["'][^>]*>([\s\S]*?)<\/article>/i);
+  assert.ok(ficheTime, 'Fiche #app-omni-time manquante dans confidentialite.html');
+  assert.match(ficheTime[1], /com\.omnisysteme\.time/);
+  assert.match(ficheTime[1], /Stockage 100 % local sur l'appareil/);
+  assert.match(ficheTime[1], /chronomètre/);
+  assert.match(ficheTime[1], /minuteurs/);
+  assert.match(ficheTime[1], /sessions/);
+  assert.match(ficheTime[1], /historique/);
+  assert.match(ficheTime[1], /réglages/);
+  assert.match(ficheTime[1], /sauvegardes JSON/);
+  assert.match(ficheTime[1], /sans compte/);
+  assert.match(ficheTime[1], /notifications ou alertes locales/);
+  assert.match(ficheTime[1], /action explicite/);
+  assert.match(ficheTime[1], /sans serveur distant/);
+  assert.match(ficheTime[1], /sans publicité, sans suivi/);
+  assert.match(ficheTime[1], /sans collecte ni revente de données personnelles/);
+  assert.match(ficheTime[1], /exports\/imports JSON locaux/);
+  assert.match(ficheTime[1], /la suppression directe dans l'application ou à la désinstallation/);
+
+  assert.match(swJs, /const CACHE_NAME = 'omni-systeme-pro-v13';/);
   assert.match(swJs, /'\.\/confidentialite\.html'/);
   assert.match(swJs, /request\.mode === 'navigate'/);
   assert.match(swJs, /fetch\(request\)/);
