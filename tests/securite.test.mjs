@@ -233,7 +233,7 @@ test('Politique de confidentialité Omni-Calculateur complète et liée', () => 
 test('Page unique confidentialite.html, SW network-first HTML et fichier Google intacts', () => {
   const attendus = [
     /Politique de confidentialité — Applications Omni-système/,
-    /dont Omni-Calculateur, Omni-Oracle, Omni-Romancier, Omni-Animalia, Omni-MediKit, Omni-Agenda, Omni-Notes, Omni-Calories, Omni-Texte, Omni-Vidéo, Omni-Photo, Omni-Prompteur, Omni-Transcripteur et Omni-Time/,
+    /dont Omni-Calculateur, Omni-Oracle, Omni-Romancier, Omni-Animalia, Omni-MediKit, Omni-Agenda, Omni-Notes, Omni-Calories, Omni-Texte, Omni-Vidéo, Omni-Photo, Omni-Prompteur, Omni-Transcripteur, Omni-Time et Omni-Réveil/,
     /Fonctionnement prioritairement local/,
     /sans création de compte obligatoire/,
     /Absence de revente de données/,
@@ -308,6 +308,10 @@ test('Page unique confidentialite.html, SW network-first HTML et fichier Google 
     /id="app-omni-time"/,
     /Omni-Time/,
     /com\.omnisysteme\.time/,
+    /id="app-omni-reveil"/,
+    /aria-labelledby="titre-app-reveil"/,
+    /Omni-Réveil/,
+    /com\.omnisysteme\.reveil/,
   ];
 
   for (const motif of attendus) {
@@ -448,7 +452,29 @@ test('Page unique confidentialite.html, SW network-first HTML et fichier Google 
   assert.match(ficheTime[1], /exports\/imports JSON locaux/);
   assert.match(ficheTime[1], /la suppression directe dans l'application ou à la désinstallation/);
 
-  assert.match(swJs, /const CACHE_NAME = 'omni-systeme-pro-v13';/);
+  const ficheReveil = confidentialiteHtml.match(/<article\b[^>]*\bid=["']app-omni-reveil["'][^>]*>([\s\S]*?)<\/article>/i);
+  assert.ok(ficheReveil, 'Fiche #app-omni-reveil manquante dans confidentialite.html');
+  assert.match(ficheReveil[1], /com\.omnisysteme\.reveil/);
+  assert.match(ficheReveil[1], /Stockage 100 % local sur l'appareil/);
+  assert.match(ficheReveil[1], /alarmes classiques/);
+  assert.match(ficheReveil[1], /récurrences/);
+  assert.match(ficheReveil[1], /plages de sommeil multi-profils/);
+  assert.match(ficheReveil[1], /mode chevet\/nuit/);
+  assert.match(ficheReveil[1], /réglages/);
+  assert.match(ficheReveil[1], /sauvegardes JSON/);
+  assert.match(ficheReveil[1], /Aucun accès réseau ni suivi/);
+  assert.match(ficheReveil[1], /100 % hors ligne/);
+  assert.match(ficheReveil[1], /sans création de compte/);
+  assert.match(ficheReveil[1], /sans serveur distant/);
+  assert.match(ficheReveil[1], /sans publicité, sans suivi/);
+  assert.match(ficheReveil[1], /sans collecte ni revente de données personnelles/);
+  assert.match(ficheReveil[1], /Permissions sur action utilisateur/);
+  assert.match(ficheReveil[1], /notifications, alarmes, audio ou maintien d'écran actif/);
+  assert.match(ficheReveil[1], /action explicite/);
+  assert.match(ficheReveil[1], /exports\/imports JSON locaux/);
+  assert.match(ficheReveil[1], /la suppression directe dans l'application ou à la désinstallation/);
+
+  assert.match(swJs, /const CACHE_NAME = 'omni-systeme-pro-v14';/);
   assert.match(swJs, /'\.\/confidentialite\.html'/);
   assert.match(swJs, /request\.mode === 'navigate'/);
   assert.match(swJs, /fetch\(request\)/);
