@@ -233,7 +233,7 @@ test('Politique de confidentialité Omni-Calculateur complète et liée', () => 
 test('Page unique confidentialite.html, SW network-first HTML et fichier Google intacts', () => {
   const attendus = [
     /Politique de confidentialité — Applications Omni-système/,
-    /dont Omni-Calculateur, Omni-Oracle, Omni-Romancier, Omni-Animalia, Omni-MediKit, Omni-Agenda, Omni-Notes, Omni-Calories, Omni-Texte, Omni-Vidéo, Omni-Photo, Omni-Prompteur, Omni-Transcripteur, Omni-Time, Omni-Réveil, Omni-PDF et Omni-Musique/,
+    /dont Omni-Calculateur, Omni-Oracle, Omni-Romancier, Omni-Animalia, Omni-MediKit, Omni-Agenda, Omni-Notes, Omni-Calories, Omni-Texte, Omni-Vidéo, Omni-Photo, Omni-Prompteur, Omni-Transcripteur, Omni-Time, Omni-Réveil, Omni-PDF, Omni-Musique et Omni-Liseuse/,
     /Fonctionnement prioritairement local/,
     /sans création de compte obligatoire/,
     /Absence de revente de données/,
@@ -320,6 +320,10 @@ test('Page unique confidentialite.html, SW network-first HTML et fichier Google 
     /aria-labelledby="titre-app-musique"/,
     /Omni-Musique/,
     /com\.omnisysteme\.musique/,
+    /id="app-omni-liseuse"/,
+    /aria-labelledby="titre-app-liseuse"/,
+    /Omni-Liseuse/,
+    /com\.omnisysteme\.liseuse/,
   ];
 
   for (const motif of attendus) {
@@ -525,7 +529,27 @@ test('Page unique confidentialite.html, SW network-first HTML et fichier Google 
   assert.match(ficheMusique[1], /exports\/imports JSON locaux/);
   assert.match(ficheMusique[1], /la suppression directe dans l'application ou à la désinstallation/);
 
-  assert.match(swJs, /const CACHE_NAME = 'omni-systeme-pro-v15';/);
+  const ficheLiseuse = confidentialiteHtml.match(/<article\b[^>]*\bid=["']app-omni-liseuse["'][^>]*>([\s\S]*?)<\/article>/i);
+  assert.ok(ficheLiseuse, 'Fiche #app-omni-liseuse manquante dans confidentialite.html');
+  assert.match(ficheLiseuse[1], /com\.omnisysteme\.liseuse/);
+  assert.match(ficheLiseuse[1], /Stockage 100 % local sur l'appareil/);
+  assert.match(ficheLiseuse[1], /livres locaux \(EPUB, PDF, FB2, TXT, HTML, CBZ\)/);
+  assert.match(ficheLiseuse[1], /reprise de lecture/);
+  assert.match(ficheLiseuse[1], /signets/);
+  assert.match(ficheLiseuse[1], /réglages de lumière chaude/);
+  assert.match(ficheLiseuse[1], /sauvegardes JSON/);
+  assert.match(ficheLiseuse[1], /Aucun accès réseau ni suivi/);
+  assert.match(ficheLiseuse[1], /hors ligne/);
+  assert.match(ficheLiseuse[1], /sans aucune permission Internet/i);
+  assert.match(ficheLiseuse[1], /sans compte obligatoire/);
+  assert.match(ficheLiseuse[1], /sans serveur distant/);
+  assert.match(ficheLiseuse[1], /sans publicité, sans suivi ni revente de données personnelles/);
+  assert.match(ficheLiseuse[1], /Contrôle des données/);
+  assert.match(ficheLiseuse[1], /export\/import JSON local/);
+  assert.match(ficheLiseuse[1], /la suppression directe dans l'application ou à la désinstallation/);
+  assert.doesNotMatch(ficheLiseuse[1], /\b(?:vous|vos|votre)\b/i);
+
+  assert.match(swJs, /const CACHE_NAME = 'omni-systeme-pro-v16';/);
   assert.match(swJs, /'\.\/confidentialite\.html'/);
   assert.match(swJs, /request\.mode === 'navigate'/);
   assert.match(swJs, /fetch\(request\)/);
