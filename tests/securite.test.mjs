@@ -233,7 +233,7 @@ test('Politique de confidentialité Omni-Calculateur complète et liée', () => 
 test('Page unique confidentialite.html, SW network-first HTML et fichier Google intacts', () => {
   const attendus = [
     /Politique de confidentialité — Applications Omni-système/,
-    /dont Omni-Calculateur, Omni-Oracle, Omni-Romancier, Omni-Animalia, Omni-MediKit, Omni-Agenda, Omni-Notes, Omni-Calories, Omni-Texte, Omni-Vidéo, Omni-Photo, Omni-Prompteur, Omni-Transcripteur, Omni-Time, Omni-Réveil, Omni-PDF, Omni-Musique, Omni-Liseuse, Omni-Schéma, Omni-Cooking, Omni-Budget, Omni-Courses, Cap, Refuge, Ma Fiche et Omni-Tableur/,
+    /dont Omni-Calculateur, Omni-Oracle, Omni-Romancier, Omni-Animalia, Omni-MediKit, Omni-Agenda, Omni-Notes, Omni-Calories, Omni-Texte, Omni-Vidéo, Omni-Photo, Omni-Prompteur, Omni-Transcripteur, Omni-Time, Omni-Réveil, Omni-PDF, Omni-Musique, Omni-Liseuse, Omni-Schéma, Omni-Cooking, Omni-Budget, Omni-Courses, Cap, Refuge, Soutien-IMC et Omni-Tableur/,
     /Fonctionnement prioritairement local/,
     /sans création de compte obligatoire/,
     /Absence de revente de données/,
@@ -348,10 +348,10 @@ test('Page unique confidentialite.html, SW network-first HTML et fichier Google 
     /aria-labelledby="titre-app-refuge"/,
     /Refuge/,
     /com\.omnisysteme\.refuge/,
-    /id="app-ma-fiche"/,
-    /aria-labelledby="titre-app-ma-fiche"/,
-    /Ma Fiche/,
-    /com\.omnisysteme\.mafiche/,
+    /id="app-soutien-imc"/,
+    /aria-labelledby="titre-app-soutien-imc"/,
+    /Soutien-IMC/,
+    /com\.omnisysteme\.soutienimc/,
     /id="app-omni-tableur"/,
     /aria-labelledby="titre-app-tableur"/,
     /Omni-Tableur/,
@@ -600,7 +600,7 @@ test('Page unique confidentialite.html, SW network-first HTML et fichier Google 
   assert.ok(ficheCooking, 'Fiche #app-omni-cooking manquante dans confidentialite.html');
   assert.match(ficheCooking[1], /com\.omnisysteme\.cooking/);
   assert.match(ficheCooking[1], /Stockage 100 % local sur l'appareil/);
-  assert.match(ficheCooking[1], /recettes, portions, listes de courses, minuteurs/);
+  assert.match(ficheCooking[1], /recettes, portions, listes de courses, exports PDF locaux, minuteurs/);
   assert.match(ficheCooking[1], /sauvegardes JSON/);
   assert.match(ficheCooking[1], /Aucun accès réseau ni suivi/);
   assert.match(ficheCooking[1], /hors ligne/);
@@ -652,7 +652,7 @@ test('Page unique confidentialite.html, SW network-first HTML et fichier Google 
   assert.match(ficheCap[1], /Stockage 100 % local sur l'appareil/);
   assert.match(ficheCap[1], /routines/);
   assert.match(ficheCap[1], /étapes/);
-  assert.match(ficheCap[1], /minuteurs visuels/);
+  assert.match(ficheCap[1], /minuteurs visuels doux/);
   assert.match(ficheCap[1], /sauvegardes JSON/);
   assert.match(ficheCap[1], /Aucun accès réseau ni suivi/);
   assert.match(ficheCap[1], /hors ligne/);
@@ -681,22 +681,26 @@ test('Page unique confidentialite.html, SW network-first HTML et fichier Google 
   assert.match(ficheRefuge[1], /la suppression directe dans l'application ou à la désinstallation/);
   assert.doesNotMatch(ficheRefuge[1], /\b(?:vous|vos|votre)\b/i);
 
-  const ficheMaFiche = confidentialiteHtml.match(/<article\b[^>]*\bid=["']app-ma-fiche["'][^>]*>([\s\S]*?)<\/article>/i);
-  assert.ok(ficheMaFiche, 'Fiche #app-ma-fiche manquante dans confidentialite.html');
-  assert.match(ficheMaFiche[1], /com\.omnisysteme\.mafiche/);
-  assert.match(ficheMaFiche[1], /Stockage 100 % local sur l'appareil/);
-  assert.match(ficheMaFiche[1], /coordonnées et informations/);
-  assert.match(ficheMaFiche[1], /Aucun envoi réseau automatique/);
-  assert.match(ficheMaFiche[1], /Raccourcis d'appel et de SMS sur action manuelle/);
-  assert.match(ficheMaFiche[1], /Téléphone ou Messages/);
-  assert.match(ficheMaFiche[1], /ne remplace pas les secours/);
-  assert.match(ficheMaFiche[1], /hors ligne/);
-  assert.match(ficheMaFiche[1], /sans compte/);
-  assert.match(ficheMaFiche[1], /sans serveur distant/);
-  assert.match(ficheMaFiche[1], /sans publicité, sans suivi/);
-  assert.match(ficheMaFiche[1], /Contrôle des données/);
-  assert.match(ficheMaFiche[1], /la suppression directe dans l'application/);
-  assert.doesNotMatch(ficheMaFiche[1], /\b(?:vous|vos|votre)\b/i);
+  const ficheSoutienImc = confidentialiteHtml.match(/<article\b[^>]*\bid=["']app-soutien-imc["'][^>]*>([\s\S]*?)<\/article>/i);
+  assert.ok(ficheSoutienImc, 'Fiche #app-soutien-imc manquante dans confidentialite.html');
+  assert.match(ficheSoutienImc[1], /com\.omnisysteme\.soutienimc/);
+  assert.match(ficheSoutienImc[1], /Stockage 100 % local sur l'appareil/);
+  assert.match(ficheSoutienImc[1], /coordonnées et informations/);
+  assert.match(ficheSoutienImc[1], /sauvegardes JSON/);
+  assert.match(ficheSoutienImc[1], /Aucun envoi réseau automatique/);
+  assert.match(ficheSoutienImc[1], /Raccourcis d'appel et de SMS sur action manuelle/);
+  assert.match(ficheSoutienImc[1], /Téléphone ou Messages/);
+  assert.match(ficheSoutienImc[1], /n'est pas un dispositif médical/);
+  assert.match(ficheSoutienImc[1], /ne remplace pas les secours/);
+  assert.match(ficheSoutienImc[1], /hors ligne/);
+  assert.match(ficheSoutienImc[1], /sans compte/);
+  assert.match(ficheSoutienImc[1], /sans serveur distant/);
+  assert.match(ficheSoutienImc[1], /sans publicité, sans suivi/);
+  assert.match(ficheSoutienImc[1], /Contrôle des données/);
+  assert.match(ficheSoutienImc[1], /export\/import JSON local/);
+  assert.match(ficheSoutienImc[1], /la suppression directe dans l'application/);
+  assert.doesNotMatch(ficheSoutienImc[1], /\b(?:vous|vos|votre)\b/i);
+  assert.doesNotMatch(confidentialiteHtml, /com\.omnisysteme\.mafiche/, 'Ancien package com.omnisysteme.mafiche interdit dans confidentialite.html');
 
   const ficheTableur = confidentialiteHtml.match(/<article\b[^>]*\bid=["']app-omni-tableur["'][^>]*>([\s\S]*?)<\/article>/i);
   assert.ok(ficheTableur, 'Fiche #app-omni-tableur manquante dans confidentialite.html');
@@ -713,7 +717,7 @@ test('Page unique confidentialite.html, SW network-first HTML et fichier Google 
   assert.match(ficheTableur[1], /la suppression directe dans l'application ou à la désinstallation/);
   assert.doesNotMatch(ficheTableur[1], /\b(?:vous|vos|votre)\b/i);
 
-  assert.match(swJs, /const CACHE_NAME = 'omni-systeme-pro-v18';/);
+  assert.match(swJs, /const CACHE_NAME = 'omni-systeme-pro-v19';/);
   assert.match(swJs, /'\.\/confidentialite\.html'/);
   assert.match(swJs, /request\.mode === 'navigate'/);
   assert.match(swJs, /fetch\(request\)/);
