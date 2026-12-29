@@ -233,7 +233,7 @@ test('Politique de confidentialité Omni-Calculateur complète et liée', () => 
 test('Page unique confidentialite.html, SW network-first HTML et fichier Google intacts', () => {
   const attendus = [
     /Politique de confidentialité — Applications Omni-système/,
-    /dont Omni-Calculateur, Omni-Oracle, Omni-Romancier, Omni-Animalia, Omni-MediKit, Omni-Agenda, Omni-Notes, Omni-Calories, Omni-Texte, Omni-Vidéo, Omni-Photo, Omni-Prompteur, Omni-Transcripteur, Omni-Time, Omni-Réveil, Omni-PDF, Omni-Musique, Omni-Liseuse, Omni-Schéma, Omni-Cooking, Omni-Budget, Omni-Courses, Cap, Refuge, Soutien-IMC et Omni-Tableur/,
+    /dont Omni-Calculateur, Omni-Grimoire, Omni-Oracle, Omni-Romancier, Omni-Animalia, Omni-MediKit, Omni-Agenda, Omni-Notes, Omni-Calories, Omni-Texte, Omni-Vidéo, Omni-Photo, Omni-Prompteur, Omni-Transcripteur, Omni-Time, Omni-Réveil, Omni-PDF, Omni-Musique, Omni-Liseuse, Omni-Schéma, Omni-Cooking, Omni-Budget, Omni-Courses, Cap, Refuge, Soutien-IMC et Omni-Tableur/,
     /Fonctionnement prioritairement local/,
     /sans création de compte obligatoire/,
     /Absence de revente de données/,
@@ -246,6 +246,9 @@ test('Page unique confidentialite.html, SW network-first HTML et fichier Google 
     /calculs, l'historique, les préférences et les derniers taux de change enregistrés/,
     /Accès réseau optionnel/,
     /fonctionnement complet hors ligne/,
+    /id="app-omni-grimoire"/,
+    /Omni-Grimoire/,
+    /com\.omnisysteme\.grimoire/,
     /id="app-omni-oracle"/,
     /Omni-Oracle/,
     /com\.omnisysteme\.oracle/,
@@ -288,7 +291,7 @@ test('Page unique confidentialite.html, SW network-first HTML et fichier Google 
     /tes repas, macronutriments, objectifs, ton historique, ta vue 7 jours et tes sauvegardes JSON/,
     /requête HTTPS ponctuelle/,
     /recherche nutritionnelle par code-barres/,
-    /la saisie manuelle, l'historique et les exports\/imports JSON restent utilisables hors ligne/,
+    /la saisie manuelle, l'OCR local de photo d'étiquette, l'historique et les exports\/imports JSON restent utilisables hors ligne/,
     /id="app-omni-texte"/,
     /Omni-Texte/,
     /com\.omnisysteme\.texte/,
@@ -362,6 +365,70 @@ test('Page unique confidentialite.html, SW network-first HTML et fichier Google 
     assert.match(confidentialiteHtml, motif, `Contenu attendu manquant dans confidentialite.html : ${motif}`);
   }
 
+  assert.doesNotMatch(confidentialiteHtml, /ou en cours d'examen/i, 'Mention obsolète "ou en cours d\'examen" interdite dans confidentialite.html');
+  assert.doesNotMatch(confidentialiteHtml, /Ma [Ff]iche/, 'Ancien nom "Ma Fiche" interdit dans confidentialite.html');
+
+  const sectionDetail = confidentialiteHtml.match(/<section\b[^>]*\bid=["']detail-applications["'][^>]*>([\s\S]*?)<\/section>/i);
+  assert.ok(sectionDetail, 'Section #detail-applications introuvable dans confidentialite.html');
+  const fichesApps = [...sectionDetail[1].matchAll(/<article\b[^>]*\bclass=["']card app-card["'][^>]*>([\s\S]*?)<\/article>/gi)];
+  assert.equal(fichesApps.length, 27, '27 fiches applicatives attendues dans #detail-applications');
+
+  const packagesAttendus = [
+    'com.omnisysteme.agenda',
+    'com.omnisysteme.animalia',
+    'com.omnisysteme.budget',
+    'com.omnisysteme.calculateur',
+    'com.omnisysteme.calories',
+    'com.omnisysteme.cap',
+    'com.omnisysteme.cooking',
+    'com.omnisysteme.courses',
+    'com.omnisysteme.grimoire',
+    'com.omnisysteme.liseuse',
+    'com.omnisysteme.medikit',
+    'com.omnisysteme.musique',
+    'com.omnisysteme.notes',
+    'com.omnisysteme.oracle',
+    'com.omnisysteme.pdf',
+    'com.omnisysteme.photo',
+    'com.omnisysteme.prompteur',
+    'com.omnisysteme.refuge',
+    'com.omnisysteme.reveil',
+    'com.omnisysteme.romancier',
+    'com.omnisysteme.schema',
+    'com.omnisysteme.soutienimc',
+    'com.omnisysteme.tableur',
+    'com.omnisysteme.texte',
+    'com.omnisysteme.time',
+    'com.omnisysteme.transcripteur',
+    'com.omnisysteme.video',
+  ];
+  const packagesTrouves = fichesApps.map((f) => {
+    const m = f[1].match(/<span\b[^>]*\bclass=["']pill mono["'][^>]*>\s*([^<\s]+)\s*<\/span>/i);
+    assert.ok(m, 'Package mono manquant dans une fiche applicative');
+    return m[1];
+  });
+  assert.deepEqual([...packagesTrouves].sort(), packagesAttendus, 'Les 27 packages de #detail-applications doivent correspondre exactement');
+
+  const ficheGrimoire = confidentialiteHtml.match(/<article\b[^>]*\bid=["']app-omni-grimoire["'][^>]*>([\s\S]*?)<\/article>/i);
+  assert.ok(ficheGrimoire, 'Fiche #app-omni-grimoire manquante dans confidentialite.html');
+  assert.match(ficheGrimoire[1], /com\.omnisysteme\.grimoire/);
+  assert.match(ficheGrimoire[1], /Stockage 100 % local sur l'appareil/);
+  assert.match(ficheGrimoire[1], /Aucun accès réseau ni suivi/);
+  assert.match(ficheGrimoire[1], /sans aucune permission Internet/i);
+  assert.match(ficheGrimoire[1], /Contrôle des données/);
+  assert.match(ficheGrimoire[1], /exports\/imports JSON locaux/);
+  assert.doesNotMatch(ficheGrimoire[1], /(?<!rendez-)\b(?:vous|vos|votre)\b/i);
+
+  const ficheRomancier = confidentialiteHtml.match(/<article\b[^>]*\bid=["']app-omni-romancier["'][^>]*>([\s\S]*?)<\/article>/i);
+  assert.ok(ficheRomancier, 'Fiche #app-omni-romancier manquante dans confidentialite.html');
+  assert.match(ficheRomancier[1], /com\.omnisysteme\.romancier/);
+  assert.match(ficheRomancier[1], /v1 gratuite/);
+  assert.match(ficheRomancier[1], /sans publicité ni achats intégrés/);
+  assert.match(ficheRomancier[1], /sans aucune permission Internet/i);
+  assert.match(ficheRomancier[1], /Roman JDR/);
+  assert.match(ficheRomancier[1], /Roman libre/);
+  assert.doesNotMatch(ficheRomancier[1], /(?<!rendez-)\b(?:vous|vos|votre)\b/i);
+
   const ficheAgenda = confidentialiteHtml.match(/<article\b[^>]*\bid=["']app-omni-agenda["'][^>]*>([\s\S]*?)<\/article>/i);
   assert.ok(ficheAgenda, 'Fiche #app-omni-agenda manquante dans confidentialite.html');
   assert.match(ficheAgenda[1], /com\.omnisysteme\.agenda/);
@@ -390,10 +457,15 @@ test('Page unique confidentialite.html, SW network-first HTML et fichier Google 
   assert.match(ficheCalories[1], /Stockage local sur l'appareil/);
   assert.match(ficheCalories[1], /repas, macronutriments, objectifs, ton historique, ta vue 7 jours et tes sauvegardes JSON/);
   assert.match(ficheCalories[1], /sans compte obligatoire/);
-  assert.match(ficheCalories[1], /Accès réseau ponctuel et optionnel/);
+  assert.match(ficheCalories[1], /Accès réseau ponctuel et optionnel \(Open Food Facts\)/);
   assert.match(ficheCalories[1], /requête HTTPS ponctuelle/);
+  assert.match(ficheCalories[1], /Open Food Facts/);
+  assert.match(ficheCalories[1], /world\.openfoodfacts\.org/);
   assert.match(ficheCalories[1], /recherche nutritionnelle par code-barres/);
-  assert.match(ficheCalories[1], /la saisie manuelle, l'historique et les exports\/imports JSON restent utilisables hors ligne/);
+  assert.match(ficheCalories[1], /OCR local/);
+  assert.match(ficheCalories[1], /caméra/i);
+  assert.match(ficheCalories[1], /la saisie manuelle, l'OCR local de photo d'étiquette, l'historique et les exports\/imports JSON restent utilisables hors ligne/);
+  assert.doesNotMatch(ficheCalories[1], /(?<!rendez-)\b(?:vous|vos|votre)\b/i);
   assert.match(ficheCalories[1], /aucune donnée personnelle n'est collectée, suivie ou revendue/);
   assert.match(ficheCalories[1], /exports\/imports JSON locaux/);
 
@@ -717,7 +789,7 @@ test('Page unique confidentialite.html, SW network-first HTML et fichier Google 
   assert.match(ficheTableur[1], /la suppression directe dans l'application ou à la désinstallation/);
   assert.doesNotMatch(ficheTableur[1], /\b(?:vous|vos|votre)\b/i);
 
-  assert.match(swJs, /const CACHE_NAME = 'omni-systeme-pro-v19';/);
+  assert.match(swJs, /const CACHE_NAME = 'omni-systeme-pro-v20';/);
   assert.match(swJs, /'\.\/confidentialite\.html'/);
   assert.match(swJs, /request\.mode === 'navigate'/);
   assert.match(swJs, /fetch\(request\)/);
